@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snag Kit · Harbor demo</title>
+<style>
+  body { margin: 0; background: #123848; color: #fff; font: 16px system-ui, sans-serif; }
+  canvas#sea { display: block; width: 100vw; height: 100dvh; }
+  header { position: fixed; top: 7%; left: 5%; }
+  h1 { margin: 0 0 8px; font-size: clamp(32px, 6.1vw, 94px); font-weight: 800; letter-spacing: -.065em; line-height: 1; }
+  header p { margin: 16px 0; font-size: clamp(15px, 1.7vw, 24px); color: #f7f4df; }
+  header kbd { border: 1px solid; padding: 1px 7px; border-radius: 5px; font: inherit; font-weight: 600; }
+</style>
+<body>
+<canvas id="sea" aria-label="A sailboat hovering above a bay at sunset"></canvas>
+<header><h1>Snag Kit</h1><p>Press <kbd>P</kbd> to mark this frame</p></header>
+<script type="module">
+  import { Snag } from '../client/index.js';
+
+  const canvas = document.querySelector('#sea');
+  const ctx = canvas.getContext('2d');
+  const scene = new Image();
+  scene.src = './harbor.svg';
+  await scene.decode();
+  let boat;
+  function render() {
+    const w = canvas.width = Math.round(innerWidth * devicePixelRatio);
+    const h = canvas.height = Math.round(innerHeight * devicePixelRatio);
+    const scale = Math.max(w / scene.width, h / scene.height);
+    const x = (w - scene.width * scale) * 0.43;
+    const y = (h - scene.height * scale) * 0.56;
+    ctx.drawImage(scene, x, y, scene.width * scale, scene.height * scale);
+    boat = [(x + 478 * scale) / devicePixelRatio, (y + 242 * scale) / devicePixelRatio];
+  }
+  render();
+  addEventListener('resize', render);
+  const feedback = new Snag({
+    project: 'demo', dev: true, lang: 'en', canvas,
+    context: () => ({ app: { scene: 'Harbor', tide: 'low' } }),
+    headline: () => 'Harbor · Low tide',
+    screenPoints: () => ({ sailboat: [boat] }),
+  });
+  function frame() {
+    feedback.drawn();
+    requestAnimationFrame(frame);
+  }
+  frame();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1120" height="480" viewBox="0 0 1120 480">
+  <title>Harbor at low tide</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#154059"/><stop offset=".37" stop-color="#528ba0"/><stop offset=".72" stop-color="#ffb384"/><stop offset="1" stop-color="#ffe799"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ffde8d"/><stop offset=".6" stop-color="#ffb376" stop-opacity=".5"/><stop offset="1" stop-color="#ffb376" stop-opacity="0"/></radialGradient>
+    <linearGradient id="water" x2=".08" y2="1"><stop stop-color="#73bfc3"/><stop offset=".55" stop-color="#207a90"/><stop offset="1" stop-color="#104d67"/></linearGradient>
+    <linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#366880"/><stop offset="1" stop-color="#72a1aa"/></linearGradient>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff7ae"/><stop offset=".44" stop-color="#ffb66b"/><stop offset="1" stop-color="#f69881" stop-opacity=".06"/></linearGradient>
+    <path id="pine" d="M0-46l-6 17 3-1-7 13 5-2-8 15 11-3v9h4v-9l11 3-8-15 5 2-7-13 3 1z"/>
+    <path id="bird" d="M-10-2Q-5-3 0 3Q2-3 11-5" stroke="#183e51" fill="none" stroke-width="1.8" stroke-linecap="round"/>
+    <g id="copse"><use xlink:href="#pine" transform="translate(0 0) scale(.7)"/><use xlink:href="#pine" transform="translate(10 4) scale(1.1)"/><use xlink:href="#pine" transform="translate(23 5) scale(.8)"/><use xlink:href="#pine" transform="translate(32 9) scale(.56)"/></g>
+    <path id="wave" d="M0 0h28l11 2-29 1z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1120v330H0z"/>
+  <circle cx="633" cy="204" r="265" fill="url(#glow)"/>
+  <circle cx="633" cy="204" r="53" fill="#fff4b5"/>
+  <g fill="#ffdfa4" opacity=".53">
+    <path d="M282 161l92-6 60-16 76 3 23 6-70 1-69 11zM523 128l123-6 25-10 62 5-40 8-84 5zM711 93l76-7 141 6zM47 192l124-23 68 3 35 8-59-1zM566 187l83-3 25-5 26 5-13 3z"/>
+    <path d="M636 218l79-11 63 8-35 4zM377 95l35-7 58 3z"/>
+  </g>
+  <g fill="#fff4b5"><circle cx="338" cy="58" r="1.8"/><circle cx="470" cy="30" r="1.5"/><circle cx="530" cy="83" r="1.2"/><circle cx="308" cy="116" r="1.2"/><circle cx="645" cy="44" r="1.6"/></g>
+  <use xlink:href="#bird" transform="translate(561 123) rotate(-8)"/><use xlink:href="#bird" transform="translate(595 104) rotate(18) scale(.72)"/><use xlink:href="#bird" transform="translate(534 110) scale(.55)"/>
+  <path fill="#b78986" opacity=".64" d="M0 240l185-41 59 22 31-8 72 30 60-20 71 42 27-6 29 9 72-21 39 11 120-43 106 35 249-56v122H0z"/>
+  <path fill="url(#ridge)" d="M0 156l43 12 46 43 78 15 73 33 44-15 101 50 54 4 63-20 55 8 60-17 38 9 99-36 91-1 84-78 191-22v174H0z"/>
+  <path fill="#2a6278" d="M0 253l126-21 75 10 63 36 35 3 68 20 77 11H0zM606 310l79-18 49-24 110-1 97-45 179-41v131z"/>
+  <path fill="url(#water)" d="M0 308h1120v172H0z"/>
+  <path fill="url(#gold)" d="M595 308h89l-19 3 41 3-17 3-66 2 42 2-10 4 52 5-93 1 63 4-68 4 43 2 28 6-50 3 98 4-104 5-50 1 40 5-28 4 113 3-84 6 17 6-47 6 56 1 48 6-89 2 24 5-34 8 120 9-176 3 80 7-22 9 74 8-82 7 87 7-24 16H530l48-30-68-6 62-9-53-4 44-8-5-10 34-4-53-6 34-10-12-5 46-9-37-1 1-5-28-5 72-4-51-6 49-6-45-7 19-6-6-5 44-1-49-5 17-2-38-3 51-5-43-3 55-6z"/>
+  <g fill="#adf0e0" opacity=".56">
+    <path d="M290 314h271l-120 2zM678 323h189l-97 3zM262 334h160l-60 2zM701 373h137l-64 4zM337 393h143l-102 3zM613 385h136l-55 2zM175 364h143l-53 4zM400 324h102l-42 2z"/>
+    <use xlink:href="#wave" x="317" y="359"/><use xlink:href="#wave" x="377" y="375"/><use xlink:href="#wave" x="501" y="402"/><use xlink:href="#wave" x="676" y="337"/><use xlink:href="#wave" x="745" y="396"/><use xlink:href="#wave" x="771" y="347"/><use xlink:href="#wave" x="282" y="413"/><use xlink:href="#wave" x="532" y="365"/>
+  </g>
+  <g fill="#103c52" opacity=".56">
+    <path d="M0 316l390 6-105 9 44 2-130 7 71 4-157 14 133 7-246 23zM1120 313l-368 7 135 7-17 4 91 7-77 6 55 3-50 7 231 57zM172 384h198l-63 3zM315 436h180l-85 5zM501 461h304l-113 6z"/>
+    <ellipse cx="478" cy="347" rx="55" ry="5"/><path d="M450 357h51l-38 5 24 6-16 8-11-3 11-7z"/>
+  </g>
+  <!-- Lighthouse on the western headland -->
+  <path fill="#154659" d="M0 202l98 41 51 2 45 27 70 1 44 17 26 19 66 9-189 6-211-4z"/>
+  <g fill="#154659"><use xlink:href="#copse" transform="translate(108 258) scale(1.35)"/><use xlink:href="#copse" transform="translate(150 267) scale(.95)"/><use xlink:href="#copse" transform="translate(282 287) scale(.8)"/></g>
+  <path fill="#ffefd3" d="M221 202h20l9 73h-38z"/><path fill="#a4b0b6" d="M221 202h9l-1 73h-17z"/>
+  <path fill="#e35a43" d="M219 219h24l2 16h-28zM215 249h32l2 16h-36zM214 187l17-12 17 12z"/>
+  <path fill="#133545" d="M212 201h38v5h-38zM220 201v-14h22v14zM228 175h5v-7h-5zM228 276v-10h7v10zM253 271v-15l13-9 14 10v17z"/>
+  <path fill="#ffdf8d" d="M223 189h16v10h-16zM263 259h6v6h-6z"/>
+  <path fill="#0d3345" d="M0 222l71 32 37 30 65 8 33-16 85 5 17 14-43 7-28 18-151 6L0 358z"/>
+  <g fill="#0d3345"><use xlink:href="#copse" transform="translate(-16 247) scale(2.4)"/><use xlink:href="#copse" transform="translate(65 278) scale(1.5)"/><use xlink:href="#copse" transform="translate(173 284) scale(.6)"/></g>
+  <!-- The intentionally misplaced boat -->
+  <path stroke="#183846" stroke-width="4" d="M477 180v95"/>
+  <path fill="#e5443e" d="M476 181l-34 8 34 7z"/>
+  <path fill="#fff5dc" d="M470 195l-2 68-60-8q34-18 62-60z"/>
+  <path fill="#f7774e" d="M484 185q35 28 48 76l-49 4z"/>
+  <path fill="#ffcd82" d="M484 185q19 37 16 78l-17 2z"/>
+  <path fill="#102f41" d="M400 265q60 11 144-2l-19 24h-98z"/>
+  <path fill="#e95938" d="M411 274q50 8 126-2l-4 6q-66 8-114 2z"/>
+  <g fill="#0b2e41">
+    <path d="M765 322l47-11 75-3 51-29 182-52v126l-134-19-70 1zM0 377l54 17 73-2 74 44 72 13 52 31H0zM1120 330l-104 54-47 10-39 31-69 8-77 47h336z"/>
+    <use xlink:href="#copse" transform="translate(0 411) scale(2.4)"/><use xlink:href="#copse" transform="translate(96 420) scale(1.6)"/><use xlink:href="#copse" transform="translate(172 454) scale(.9)"/>
+    <use xlink:href="#copse" transform="translate(1107 382) scale(-2.8 2.8)"/><use xlink:href="#copse" transform="translate(1008 413) scale(-1.9 1.9)"/><use xlink:href="#copse" transform="translate(906 449) scale(-1.1 1.1)"/>
+  </g>
+</svg>

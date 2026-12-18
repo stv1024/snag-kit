@@ -1,0 +1,2 @@
+# Local Wrangler only. Use a different, random secret in production.
+SNAG_TOKEN=local-demo-only

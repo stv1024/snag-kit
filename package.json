@@ -1,0 +1,39 @@
+{
+  "name": "snag-kit",
+  "version": "0.2.0",
+  "private": true,
+  "repository": { "type": "git", "url": "https://github.com/stv1024/snag-kit.git" },
+  "description": "Self-hosted visual feedback for web apps and games. Capture a frame, annotate it, and follow up from the CLI.",
+  "type": "module",
+  "exports": {
+    "./client": "./client/index.js",
+    "./vite": "./vite/index.js",
+    "./node": "./lib/node.mjs"
+  },
+  "bin": {
+    "snag": "cli/snag.mjs"
+  },
+  "files": [
+    "client",
+    "vite",
+    "cli",
+    "lib",
+    "worker/inbox.html",
+    "docs"
+  ],
+  "scripts": {
+    "demo": "node tools/demo.mjs",
+    "dev": "wrangler dev --local --ip 127.0.0.1 --port 8787",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261103.0-beta",
+    "vite": "^8.3.4",
+    "wrangler": "^4.157.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

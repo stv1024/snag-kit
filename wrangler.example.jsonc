@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "snag-kit",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-04",
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": false }],
+  "r2_buckets": [{ "binding": "SNAGS", "bucket_name": "snag-kit-data" }],
+  "vars": {
+    // Opt in to anonymous submissions per project, e.g. { "demo": { "nick": true } }.
+    "PUBLIC_PROJECTS": {}
+  },
+  "workers_dev": true,
+  "preview_urls": false
+}

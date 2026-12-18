@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>批注 · Snag</title>
+<style>
+  :root { --bg: #0d1a21; --panel: #12232c; --line: #23404b; --text: #e8f4f6; --muted: #8fa8b0;
+    --accent: #7ff0e0; --pn: #ffc861; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template-rows: auto 1fr; background: var(--bg); color: var(--text);
+    font: 13px/1.5 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 9px 12px;
+    border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { margin: 0; font-size: 14px; font-weight: 600; color: var(--pn); }
+  #count, #note { color: var(--muted); }
+  #spacer { flex: 1; }
+  button, select, textarea, input { background: #0a151b; color: var(--text); border: 1px solid var(--line); border-radius: 5px;
+    padding: 4px 8px; font: inherit; }
+  button { cursor: pointer; }
+  button:hover { border-color: #5c8492; }
+  a { color: var(--accent); }
+  main { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; min-height: 0; }
+  #list { overflow: auto; padding: 6px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--line); }
+  .snag { text-align: left; padding: 6px 8px; background: #102028; border: 1px solid transparent; border-radius: 6px; line-height: 1.4; }
+  .snag:hover { border-color: var(--line); }
+  .snag.sel { border-color: var(--pn); background: #262316; }
+  .snag .l1 { display: flex; gap: 7px; align-items: baseline; }
+  .snag .l1 b { font-variant-numeric: tabular-nums; }
+  .snag .l1 .st, .snag .l1 .src { font-size: 11px; }
+  .snag .l1 .src { color: var(--muted); }
+  .snag .l1 small { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+  .snag .tx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .snag .re { color: #a8e6d8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .nick { color: var(--accent); }
+  .open .st { color: var(--pn); } .done .st { color: var(--accent); }
+  #detail { overflow: auto; padding: 12px 18px 40px; min-width: 0; }
+  #detail h2 { font-size: 16px; margin: 0 0 2px; display: flex; gap: 10px; align-items: baseline; }
+  #detail .sub { color: var(--muted); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+  #detail .text { white-space: pre-wrap; font-size: 15px; padding: 8px 12px; border-left: 3px solid var(--pn); background: #11222a; border-radius: 4px; }
+  #detail h3 { font-size: 12px; color: var(--muted); margin: 16px 0 6px; font-weight: 600; display: flex; gap: 10px; align-items: center; }
+  #detail figure { margin: 0; }
+  #detail img { max-width: 100%; border-radius: 6px; border: 1px solid var(--line); display: block; }
+  #detail ol, #detail ul { margin: 0; padding-left: 22px; }
+  #detail pre { margin: 0; padding: 8px 10px; background: #0a151b; border-radius: 6px; overflow: auto; max-height: 420px; font: 12px/1.45 ui-monospace, Consolas, monospace; }
+  #detail summary { cursor: pointer; color: var(--muted); }
+  #detail .reply { padding: 6px 10px; margin-bottom: 6px; background: #10212a; border-radius: 6px; border-left: 3px solid var(--accent); white-space: pre-wrap; }
+  #detail .reply small { display: block; color: var(--muted); }
+  #detail textarea { width: 100%; height: 70px; resize: vertical; }
+  #detail .row { display: flex; gap: 8px; margin-top: 6px; }
+  #detail .cmd { font: 12px ui-monospace, Consolas, monospace; color: var(--muted); user-select: all; }
+  .empty { color: var(--muted); padding: 24px 6px; }
+  #login { display: flex; gap: 8px; align-items: center; padding: 24px; grid-column: 1 / -1; }
+  #login input { width: 360px; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } #list { max-height: 38vh; border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>批注</h1>
+  <select id="project"></select>
+  <span id="count"></span>
+  <select id="filter"><option value="">全部</option><option value="open">待跟进</option><option value="done">已跟进</option></select>
+  <span id="spacer"></span>
+  <span id="note"></span>
+</header>
+<main>
+  <section id="list"></section>
+  <section id="detail"><div class="empty">在应用里按批注键写批注。</div></section>
+</main>
+<script type="module">
+// 批注页 (Snag inbox): the snags of every project, newest first, with their screenshots and the agents' replies.
+// Reviewers can reply, close a snag or reopen it. See docs/protocol.md.
+// Served by the Worker (/snag/: the token is asked once and kept in this browser) and by the Vite plugin
+// (/__snag/: the dev server puts the token on the requests itself). The API is beside this page: api/v1/.
+// #<project>/<n>: the project and the snag shown.
+const $ = (id) => document.getElementById(id);
+const API = new URL('api/v1/', location.href).pathname.replace(/\/$/, '');
+const TOKEN_KEY = 'snag.token';
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const ST = { open: '● 待跟进', done: '✓ 已跟进' };
+const TOOL = { pen: '笔', arrow: '箭头', box: '框', ring: '圈' };
+const parseHash = () => { const [p, n] = decodeURIComponent(location.hash.slice(1)).split('/'); return { p: p || null, n: Number(n) || null }; };
+let { p: project, n: sel } = parseHash();
+let items = [], clean = false, shown = '';
+const stamp = (n) => `${project}|${n.id}|${n.status}|${n.replies}`;     // the detail is drawn again only when this changes
+
+function headers(json) {
+  const h = json ? { 'Content-Type': 'application/json' } : {};
+  const tok = localStorage.getItem(TOKEN_KEY);
+  if (tok) h.Authorization = `Bearer ${tok}`;
+  return h;
+}
+async function api(path, init = {}) {
+  const r = await fetch(API + path, { ...init, headers: headers(!!init.body) });
+  if (r.status === 401) { login(); throw new Error('token'); }
+  return r.json();
+}
+const fileUrl = async (n, f) => {
+  // <img> cannot send the token: read the file and show a blob
+  const r = await fetch(`${API}/projects/${project}/snags/${n}/files/${f}`, { headers: headers() });
+  return r.ok ? URL.createObjectURL(await r.blob()) : null;
+};
+
+function login() {
+  if ($('login')) return;
+  document.querySelector('main').innerHTML = '<div id="login"><input type="password" placeholder="SNAG_TOKEN"><button>进入</button></div>';
+  const input = document.querySelector('#login input');
+  const go = () => { if (input.value.trim()) { localStorage.setItem(TOKEN_KEY, input.value.trim()); location.reload(); } };
+  document.querySelector('#login button').onclick = go;
+  input.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+  input.focus();
+}
+
+async function loadProjects() {
+  const d = await api('/projects');
+  const list = (d.items || []).sort((a, b) => b.open - a.open || a.project.localeCompare(b.project));
+  if (!project) project = list[0]?.project || null;
+  if (project && !list.some((x) => x.project === project)) list.unshift({ project, open: 0, total: 0 });
+  $('project').innerHTML = list.map((x) => `<option value="${esc(x.project)}">${esc(x.project)}${x.open ? `（${x.open}）` : ''}</option>`).join('');
+  $('project').value = project || '';
+}
+async function load() {
+  if (!project) return;
+  let d;
+  try { d = await api(`/projects/${project}/snags`); } catch { return; }
+  if (d.error) { items = []; $('count').textContent = ''; $('note').textContent = d.message || d.error; renderList(); return; }
+  $('note').textContent = '';
+  items = d.items || [];
+  $('count').textContent = `待跟进 ${d.open} / 全部 ${items.length}`;
+  if (sel == null && items.length) sel = items[0].id;
+  renderList();
+  const n = items.find((x) => x.id === sel);
+  if (n && stamp(n) !== shown && !document.activeElement?.matches('#detail textarea')) show(sel);
+}
+function renderList() {
+  const f = $('filter').value;
+  const rows = items.filter((n) => !f || n.status === f).map((n) =>
+    `<button class="snag ${esc(n.status)}${n.id === sel ? ' sel' : ''}" data-id="${n.id}"><div class="l1"><b>#${n.id}</b>` +
+    `<span class="st">${ST[n.status] || esc(n.status)}</span>${n.source && n.source !== 'dev' ? `<span class="src">${esc(n.source)}</span>` : ''}` +
+    `${n.nick ? `<span class="nick">${esc(n.nick)}</span>` : ''}<small>${esc((n.created || '').slice(5, 16))}</small></div>` +
+    `<div class="tx">${esc(n.text || '（圈画）')}</div>` + (n.reply ? `<div class="re">→ ${esc(n.reply)}</div>` : '') + '</button>');
+  $('list').innerHTML = rows.join('') || '<div class="empty">没有批注</div>';
+  for (const b of $('list').querySelectorAll('.snag')) b.onclick = () => { sel = Number(b.dataset.id); location.hash = `${project}/${sel}`; clean = false; renderList(); show(sel); };
+}
+const short = (v) => { const s = JSON.stringify(v); return s.length > 160 ? s.slice(0, 160) + '…' : s; };
+function reproLink({ href, label }, base) {
+  try {
+    const url = new URL(href, base);
+    if (['http:', 'https:'].includes(url.protocol)) {
+      return `<a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+    }
+  } catch { /* Show malformed links as text. */ }
+  return esc(label || href);
+}
+async function show(id) {
+  let n;
+  try { n = await api(`/projects/${project}/snags/${id}`); } catch { return; }
+  if (n.error || id !== sel) return;
+  shown = stamp({ id: n.id, status: n.status, replies: (n.replies || []).length });
+  const code = n.code || {}, page = n.page || {};
+  const marks = (n.marks || []).map((m) => {
+    const k = m.pick ? (m.pick.label || short(m.pick)) : '没拾取到东西';
+    return `<li>${esc(m.color_name || m.color || '')}${esc(TOOL[m.tool] || m.tool)}：${esc(k)}${m.inside?.length ? ` · 圈到了 ${esc(m.inside.join('、'))}` : ''}</li>`;
+  }).join('');
+  const img = n.shot ? await fileUrl(n.id, clean && n.clean ? n.clean : n.shot) : null;
+  if (id !== sel) return;
+  const errs = (n.errors || []).length + (n.log || []).filter((l) => l.level === 'error').length;
+  const facts = [
+    n.headline ? esc(n.headline) : '',
+    `${esc(n.frames?.fps ?? '?')} FPS（最慢一帧 ${esc(n.frames?.max_ms ?? '?')} ms）` + (errs ? ` · <b style="color:#ff9a7a">${errs} 个错误</b>` : ''),
+    page.url ? `${esc(page.url)} · ${esc((page.size || []).join('×'))}${page.dpr ? ' @' + esc(page.dpr) : ''}` : '',
+    (n.repro || []).length ? '重现：' + n.repro.map((r) => reproLink(r, page.url)).join(' · ') : '',
+  ].filter(Boolean).map((x) => `<li>${x}</li>`).join('');
+  $('detail').innerHTML =
+    `<h2>${esc(project)} #${n.id} <span class="${esc(n.status)}"><span class="st">${ST[n.status] || esc(n.status)}</span></span></h2>` +
+    `<div class="sub">${esc(n.created)}${n.source ? ` · ${esc(n.source)}` : ''}${n.author?.nick ? ` · <span class="nick">${esc(n.author.nick)}</span>${n.country ? `（${esc(n.country)}）` : ''}` : ''}` +
+    `${code.commit ? ` · ${esc(code.branch || '')} @ ${esc(code.commit)}${code.dirty?.length ? ` +${code.dirty.length} 个未提交的文件` : ''}` : ''}</div>` +
+    `<div class="text">${esc(n.text || '（没写字，只有圈画）')}</div>` +
+    (img ? `<h3>截图${n.clean ? ` <label><input type="checkbox" id="clean"${clean ? ' checked' : ''}> 原图</label>` : ''}</h3><figure><a href="${img}" target="_blank"><img src="${img}" alt=""></a></figure>` : '') +
+    (marks ? `<h3>圈画</h3><ol>${marks}</ol>` : '') +
+    `<h3>现场</h3><ul>${facts}</ul>` +
+    (n.app ? `<details><summary>应用的现场（app）</summary><pre>${esc(JSON.stringify(n.app, null, 1))}</pre></details>` : '') +
+    `<h3>跟进</h3>` + ((n.replies || []).map((r) => `<div class="reply"><small>${esc(r.at)} · ${esc(r.by || '')}</small>${esc(r.text)}</div>`).join('') || '<div class="empty" style="padding:4px 0">还没有回复</div>') +
+    `<textarea placeholder="回复"></textarea><div class="row"><button class="send">回复</button>` +
+    `<button class="flip">${n.status === 'done' ? '重新打开' : '标为已跟进'}</button></div>` +
+    `<h3>给 Agent</h3><div class="cmd">npx snag show ${n.id} --project ${esc(project)}</div>`;
+  const ta = $('detail').querySelector('textarea');
+  $('detail').querySelector('#clean')?.addEventListener('change', (e) => { clean = e.target.checked; show(id); });
+  const send = async (status) => {
+    const r = await api(`/projects/${project}/snags/${id}/replies`, { method: 'POST',
+      body: JSON.stringify({ text: ta.value.trim() || undefined, status, by: 'Inbox' }) }).catch(() => null);
+    if (r && !r.error) { ta.value = ''; ta.blur(); load(); }
+  };
+  $('detail').querySelector('.send').onclick = () => { if (ta.value.trim()) send(); };
+  $('detail').querySelector('.flip').onclick = () => send(n.status === 'done' ? 'open' : 'done');
+}
+$('filter').onchange = renderList;
+$('project').onchange = () => { project = $('project').value; sel = null; shown = ''; location.hash = project; $('detail').innerHTML = ''; load(); };
+addEventListener('hashchange', () => {
+  const h = parseHash();
+  if (h.p && h.p !== project) { project = h.p; sel = h.n; $('project').value = project; load(); return; }
+  if (h.n && h.n !== sel) { sel = h.n; renderList(); show(sel); }
+});
+try { await loadProjects(); load(); } catch { /* login() is on the page */ }
+setInterval(() => { if (!document.hidden && !$('login')) load(); }, 5000);
+</script>
+</body>
+</html>
